@@ -1,0 +1,7 @@
+aiogram
+fastapi
+uvicorn[standard]
+asyncpg
+python-dotenv
+edge-tts
+gTTS
