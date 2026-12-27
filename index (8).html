@@ -1,0 +1,600 @@
+<!-- SPEAK TO SCORE Phase 1 -->
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SPEAK TO SCORE — STS by Abdullayev</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --teal: #22A08A;
+      --teal-dark: #198270;
+      --teal-soft: rgba(34, 160, 138, 0.14);
+      --gold: #F5B841;
+      --danger: #EF4444;
+      --radius: 18px;
+      --transition: 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0F1414;
+      --surface: #161C1C;
+      --surface-2: #1E2727;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #F4F7F6;
+      --muted: #94A3A0;
+      --nav-bg: rgba(18, 24, 24, 0.92);
+    }
+
+    [data-theme="light"] {
+      --bg: #F4F7F6;
+      --surface: #FFFFFF;
+      --surface-2: #EAF1EF;
+      --border: rgba(22, 26, 26, 0.08);
+      --text: #161A1A;
+      --muted: #5A6B68;
+      --nav-bg: rgba(255, 255, 255, 0.94);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 92px;
+      transition: background var(--transition), color var(--transition);
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--teal);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 18px rgba(34, 160, 138, 0.3);
+    }
+
+    .brand-title { font-weight: 800; font-size: 15px; letter-spacing: 0.4px; line-height: 1.1; }
+    .brand-sub { font-size: 10px; font-weight: 600; color: var(--teal); letter-spacing: 0.8px; text-transform: uppercase; }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+
+    .tier-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+    .tier-free { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+    .tier-pro { background: linear-gradient(135deg, #22A08A, #157A68); color: #FFFFFF; box-shadow: 0 4px 14px rgba(34, 160, 138, 0.35); }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .container { max-width: 520px; margin: 0 auto; padding: 16px 16px 24px; }
+
+    .tab-view { display: none; animation: fadeIn 0.25s ease; }
+    .tab-view.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sale-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, #22A08A 0%, #125E51 100%);
+      color: #FFFFFF;
+      box-shadow: 0 10px 24px rgba(34, 160, 138, 0.25);
+      cursor: pointer;
+    }
+    .sale-banner.visible { display: flex; }
+    .sale-tag { font-size: 11px; font-weight: 800; text-transform: uppercase; opacity: 0.9; }
+    .sale-price { font-size: 15px; font-weight: 800; margin-top: 2px; }
+    .sale-old { text-decoration: line-through; opacity: 0.75; font-weight: 500; margin-right: 6px; font-size: 13px; }
+    .sale-cta { background: #161A1A; color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 8px 12px; border-radius: 10px; white-space: nowrap; }
+
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      right: -40px;
+      top: -40px;
+      background: radial-gradient(circle, rgba(34,160,138,0.22) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .greeting { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .user-name { font-size: 22px; font-weight: 800; margin-top: 2px; letter-spacing: -0.3px; }
+
+    .target-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+    .stat-box { background: var(--surface-2); border-radius: 14px; padding: 12px 10px; text-align: center; }
+    .stat-val { font-size: 17px; font-weight: 800; color: var(--teal); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 10px; }
+    .sec-title { font-size: 15px; font-weight: 800; }
+    .sec-meta { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    .module-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .mod-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      cursor: pointer;
+      transition: transform var(--transition), border-color var(--transition);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 132px;
+    }
+    .mod-card:active { transform: scale(0.97); }
+    .mod-card:hover { border-color: var(--teal); }
+
+    .mod-top { display: flex; align-items: center; justify-content: space-between; }
+    .mod-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--teal-soft); color: var(--teal); display: grid; place-items: center; font-size: 19px; }
+
+    .badge { font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 8px; text-transform: uppercase; }
+    .badge-free { background: rgba(34, 160, 138, 0.16); color: var(--teal); }
+    .badge-pro { background: rgba(245, 184, 65, 0.18); color: var(--gold); }
+
+    .mod-title { font-size: 14px; font-weight: 800; margin-top: 12px; }
+    .mod-desc { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+
+    .list-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+    .row-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .row-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .row-item:first-child { padding-top: 0; }
+    .row-key { color: var(--muted); font-weight: 600; }
+    .row-val { font-weight: 700; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: var(--teal);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(34, 160, 138, 0.28);
+      transition: background var(--transition);
+    }
+    .btn-primary:active { background: var(--teal-dark); }
+
+    .btn-outline {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .phase-box { background: var(--surface); border: 1px dashed var(--teal); border-radius: var(--radius); padding: 18px; text-align: center; margin-top: 12px; }
+    .phase-box h3 { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+    .phase-box p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--nav-bg);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 6px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 0;
+      transition: color var(--transition);
+    }
+    .nav-btn span.ico { font-size: 19px; line-height: 1; }
+    .nav-btn.active { color: var(--teal); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      padding: 24px 20px 30px;
+      border-top: 1px solid var(--border);
+    }
+    .modal-title { font-size: 19px; font-weight: 800; margin-bottom: 8px; }
+    .modal-text { font-size: 13px; color: var(--muted); line-height: 1.55; margin-bottom: 16px; }
+    .pro-list { list-style: none; margin-bottom: 18px; }
+    .pro-list li { font-size: 13px; padding: 6px 0; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-label="SPEAK TO SCORE Logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <rect x="8.5" y="3" width="7" height="11" rx="3.5" fill="#161A1A"/>
+          <path d="M5.5 11.5C5.5 15.09 8.41 18 12 18C15.59 18 18.5 15.09 18.5 11.5" stroke="#161A1A" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M12 18V21M8.5 21H15.5" stroke="#161A1A" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">SPEAK TO SCORE</div>
+        <div class="brand-sub">STS by Abdullayev</div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <div id="tierPill" class="tier-pill tier-free" onclick="openProModal()">FREE</div>
+      <button id="themeToggle" class="icon-btn" title="Toggle Dark/Light Mode" onclick="toggleTheme()">☀️</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="tab-home" class="tab-view active">
+      <div id="saleBanner" class="sale-banner" onclick="openProModal()">
+        <div>
+          <div id="saleLabel" class="sale-tag">LIMITED OFFER</div>
+          <div class="sale-price">
+            <span id="saleOld" class="sale-old">25 000 UZS</span>
+            <span id="saleNew">15 000 UZS</span>
+          </div>
+        </div>
+        <div class="sale-cta">Get Pro →</div>
+      </div>
+
+      <div class="hero-card">
+        <div class="greeting">Welcome back,</div>
+        <div id="heroName" class="user-name">Loading...</div>
+        <div class="target-row">
+          <div class="stat-box">
+            <div id="statLevel" class="stat-val">—</div>
+            <div class="stat-lbl">Current</div>
+          </div>
+          <div class="stat-box">
+            <div id="statTarget" class="stat-val">—</div>
+            <div class="stat-lbl">Target IELTS</div>
+          </div>
+          <div class="stat-box">
+            <div id="statGrammar" class="stat-val">Pending</div>
+            <div class="stat-lbl">Grammar</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <div class="sec-title">Core IELTS Modules</div>
+        <div class="sec-meta">Cambridge 11–18 Standard</div>
+      </div>
+
+      <div class="module-grid">
+        <div class="mod-card" onclick="switchTab('mocks')">
+          <div class="mod-top">
+            <div class="mod-icon">📝</div>
+            <span class="badge badge-free">Strict Timer</span>
+          </div>
+          <div>
+            <div class="mod-title">Reading & Listening</div>
+            <div class="mod-desc">Real IELTS timer + anti-cheat protection.</div>
+          </div>
+        </div>
+
+        <div class="mod-card" onclick="switchTab('vocab')">
+          <div class="mod-top">
+            <div class="mod-icon">📚</div>
+            <span class="badge badge-free">EN + UZ</span>
+          </div>
+          <div>
+            <div class="mod-title">Vocabulary Vault</div>
+            <div class="mod-desc">B1 to Band 8.5+ words with Uzbek toggle.</div>
+          </div>
+        </div>
+
+        <div class="mod-card" onclick="switchTab('lessons')">
+          <div class="mod-top">
+            <div class="mod-icon">✍️</div>
+            <span class="badge badge-pro">PRO</span>
+          </div>
+          <div>
+            <div class="mod-title">Writing & Speaking</div>
+            <div class="mod-desc">Band 7.0–9.0 frameworks, templates & tips.</div>
+          </div>
+        </div>
+
+        <div class="mod-card" onclick="openProModal()">
+          <div class="mod-top">
+            <div class="mod-icon">🎬</div>
+            <span class="badge badge-pro">PRO</span>
+          </div>
+          <div>
+            <div class="mod-title">Native Hub</div>
+            <div class="mod-desc">Real phrases from famous movies & books.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-mocks" class="tab-view">
+      <div class="sec-head">
+        <div class="sec-title">IELTS Mock Exams</div>
+        <div id="mocksCountBadge" class="sec-meta">0 loaded</div>
+      </div>
+      <div class="phase-box">
+        <h3>Strict Exam Engine Ready</h3>
+        <p>
+          Phase 1 foundation & Neon PostgreSQL database are live.
+          In <b>Phase 2</b>, your 10 full Cambridge 11–18 Standard Reading & Listening Mocks with
+          60-minute strict timers and automatic anti-cheat (0-score on exit) will plug directly into this screen.
+        </p>
+      </div>
+    </section>
+
+    <section id="tab-vocab" class="tab-view">
+      <div class="sec-head">
+        <div class="sec-title">Vocabulary Vault</div>
+        <div id="vocabCountBadge" class="sec-meta">0 words</div>
+      </div>
+      <div class="phase-box">
+        <h3>Cambridge & IELTS Word Bank</h3>
+        <p>
+          English-first definitions with optional <b>Show Uzbek</b> button, grouped by B1, B2, C1, and IELTS 7.0–8.5+.
+          Ready for Phase 2 vocabulary batch seeding and monthly Admin Panel updates.
+        </p>
+      </div>
+    </section>
+
+    <section id="tab-lessons" class="tab-view">
+      <div class="sec-head">
+        <div class="sec-title">Writing, Speaking & Grammar</div>
+        <div class="sec-meta">Band 7.0–9.0</div>
+      </div>
+      <div class="phase-box">
+        <h3>Diagnostic & Strategy Academy</h3>
+        <p>
+          Includes the Grammar Diagnostic test (calculating your exact weeks to target) plus structured Writing Task 1/2
+          and Speaking Part 1–3 strategy lessons.
+        </p>
+      </div>
+    </section>
+
+    <section id="tab-profile" class="tab-view">
+      <div class="sec-head">
+        <div class="sec-title">My Account</div>
+        <div class="sec-meta">SPEAK TO SCORE</div>
+      </div>
+
+      <div class="list-card">
+        <div class="row-item"><span class="row-key">Full Name</span><span id="profName" class="row-val">—</span></div>
+        <div class="row-item"><span class="row-key">Current Level</span><span id="profLevel" class="row-val">—</span></div>
+        <div class="row-item"><span class="row-key">Target IELTS</span><span id="profTarget" class="row-val">—</span></div>
+        <div class="row-item"><span class="row-key">Main Goal</span><span id="profGoal" class="row-val">—</span></div>
+        <div class="row-item"><span class="row-key">Subscription</span><span id="profPlan" class="row-val">FREE</span></div>
+      </div>
+
+      <button id="profUpgradeBtn" class="btn-primary" onclick="openProModal()">💎 Upgrade to Pro</button>
+      <button class="btn-outline" onclick="toggleTheme()">🎨 Switch Dark / Light Theme</button>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span>Home</button>
+    <button class="nav-btn" data-tab="mocks" onclick="switchTab('mocks')"><span class="ico">📝</span>Mocks</button>
+    <button class="nav-btn" data-tab="vocab" onclick="switchTab('vocab')"><span class="ico">📚</span>Vocab</button>
+    <button class="nav-btn" data-tab="lessons" onclick="switchTab('lessons')"><span class="ico">🎯</span>Lessons</button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')"><span class="ico">👤</span>Profile</button>
+  </nav>
+
+  <div id="proModal" class="modal-backdrop" onclick="if(event.target===this) closeProModal()">
+    <div class="modal-sheet">
+      <div class="modal-title">💎 Unlock SPEAK TO SCORE Pro</div>
+      <div id="modalPriceText" class="modal-text">Unlimited IELTS mastery for 25 000 UZS / month.</div>
+      <ul class="pro-list">
+        <li>✅ All 10+ Reading & Listening Mocks (Cambridge 11–18 Standard)</li>
+        <li>✅ Full B1 → IELTS 8.5+ Vocabulary Vault (EN + UZ toggle)</li>
+        <li>✅ Complete Writing & Speaking Band 7.0–9.0 Lessons</li>
+        <li>✅ Native Movies & Books Expression Library</li>
+      </ul>
+      <button class="btn-primary" onclick="goUpgradeInBot()">Upgrade Now in Bot →</button>
+      <button class="btn-outline" onclick="closeProModal()">Maybe Later</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    let appState = null;
+
+    function fmtUzs(n) {
+      return Number(n || 25000).toLocaleString('en-US').replace(/,/g, ' ') + ' UZS';
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('sts_theme', theme);
+      document.getElementById('themeToggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+      if (tg && tg.setHeaderColor) {
+        tg.setHeaderColor(theme === 'dark' ? '#0F1414' : '#F4F7F6');
+      }
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${tabId}"]`).classList.add('active');
+    }
+
+    function openProModal() {
+      if (appState && appState.user && appState.user.is_pro) {
+        switchTab('profile');
+        return;
+      }
+      document.getElementById('proModal').classList.add('open');
+    }
+
+    function closeProModal() {
+      document.getElementById('proModal').classList.remove('open');
+    }
+
+    function goUpgradeInBot() {
+      closeProModal();
+      if (tg) {
+        tg.showAlert("Tap '💎 Upgrade to Pro' in the Telegram bot menu to view payment card details and send your receipt.");
+        tg.close();
+      } else {
+        alert("Open this inside the Telegram Bot and tap '💎 Upgrade to Pro'.");
+      }
+    }
+
+    async function bootstrap() {
+      applyTheme(localStorage.getItem('sts_theme') || 'dark');
+      try {
+        const res = await fetch('/api/bootstrap', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ initData: tg ? tg.initData : '' })
+        });
+        appState = await res.json();
+        renderApp(appState);
+      } catch (e) {
+        document.getElementById('heroName').textContent = 'Connection Error';
+      }
+    }
+
+    function renderApp(data) {
+      const u = data.user || {};
+      const p = data.pricing || {};
+      const c = data.counts || {};
+
+      document.getElementById('heroName').textContent = u.full_name || 'Learner';
+      document.getElementById('statLevel').textContent = u.current_level || '—';
+      document.getElementById('statTarget').textContent = u.target_band ? `Band ${u.target_band}` : '—';
+      document.getElementById('statGrammar').textContent = u.grammar_level || 'Pending';
+
+      document.getElementById('profName').textContent = u.full_name || '—';
+      document.getElementById('profLevel').textContent = u.current_level || '—';
+      document.getElementById('profTarget').textContent = u.target_band ? `IELTS ${u.target_band}` : '—';
+      document.getElementById('profGoal').textContent = u.goal || '—';
+
+      document.getElementById('mocksCountBadge').textContent = `${c.mocks || 0} mocks in DB`;
+      document.getElementById('vocabCountBadge').textContent = `${c.vocab || 0} words in DB`;
+
+      const pill = document.getElementById('tierPill');
+      if (u.is_pro) {
+        pill.textContent = 'PRO';
+        pill.className = 'tier-pill tier-pro';
+        document.getElementById('profPlan').textContent = `PRO (${u.pro_until || 'Active'})`;
+        document.getElementById('profUpgradeBtn').style.display = 'none';
+      } else {
+        pill.textContent = 'FREE';
+        pill.className = 'tier-pill tier-free';
+        document.getElementById('profPlan').textContent = 'FREE Plan';
+        if (p.discount_active || (p.final_price < p.base_price)) {
+          document.getElementById('saleBanner').classList.add('visible');
+          document.getElementById('saleLabel').textContent = p.discount_label || 'SPECIAL SALE';
+          document.getElementById('saleOld').textContent = fmtUzs(p.base_price);
+          document.getElementById('saleNew').textContent = fmtUzs(p.final_price);
+        }
+        document.getElementById('modalPriceText').textContent =
+          `Unlock full unlimited IELTS preparation for ${fmtUzs(p.final_price)} / month.`;
+      }
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
