@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SPEAK TO SCORE — STS by Abdullayev</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --teal: #22A08A;
+      --teal-dark: #177B6A;
+      --teal-soft: rgba(34, 160, 138, 0.14);
+      --gold: #F5B841;
+      --gold-soft: rgba(245, 184, 65, 0.16);
+      --danger: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --success: #10B981;
+      --radius: 18px;
+      --transition: 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    [data-theme="dark"] {
+      --bg: #0E1313;
+      --surface: #161C1C;
+      --surface-2: #1F2828;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #F4F7F6;
+      --muted: #93A3A0;
+      --nav-bg: rgba(16, 22, 22, 0.94);
+    }
+    [data-theme="light"] {
+      --bg: #F4F7F6;
+      --surface: #FFFFFF;
+      --surface-2: #EAF1EF;
+      --border: rgba(22, 26, 26, 0.09);
+      --text: #161A1A;
+      --muted: #5A6B68;
+      --nav-bg: rgba(255, 255, 255, 0.95);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 92px;
+      transition: background var(--transition), color var(--transition);
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 35;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; background: var(--nav-bg);
+      backdrop-filter: blur(16px); border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px; background: var(--teal);
+      display: grid; place-items: center; box-shadow: 0 6px 18px rgba(34, 160, 138, 0.3);
+    }
+    .brand-title { font-weight: 800; font-size: 15px; letter-spacing: 0.4px; line-height: 1.1; }
+    .brand-sub { font-size: 10px; font-weight: 700; color: var(--teal); letter-spacing: 0.8px; text-transform: uppercase; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .tier-pill { font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px; letter-spacing: 0.5px; cursor: pointer; }
+    .tier-free { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+    .tier-pro { background: linear-gradient(135deg, #22A08A, #157A68); color: #FFFFFF; box-shadow: 0 4px 14px rgba(34, 160, 138, 0.35); }
+    .icon-btn { width: 36px; height: 36px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: grid; place-items: center; cursor: pointer; font-size: 16px; }
+
+    .container { max-width: 560px; margin: 0 auto; padding: 14px 15px 24px; }
+    .tab-view { display: none; animation: fadeIn 0.2s ease; }
+    .tab-view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .sale-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 16px; margin-bottom: 14px; border-radius: var(--radius);
+      background: linear-gradient(135deg, #22A08A 0%, #125E51 100%);
+      color: #FFFFFF; box-shadow: 0 10px 24px rgba(34, 160, 138, 0.24); cursor: pointer;
+    }
+    .sale-banner.visible { display: flex; }
+    .sale-tag { font-size: 11px; font-weight: 800; text-transform: uppercase; opacity: 0.92; }
+    .sale-price { font-size: 15px; font-weight: 800; margin-top: 2px; }
+    .sale-old { text-decoration: line-through; opacity: 0.75; font-weight: 500; margin-right: 6px; font-size: 13px; }
+    .sale-cta { background: #161A1A; color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 8px 12px; border-radius: 10px; white-space: nowrap; }
+
+    .notice-banner {
+      display: none; background: var(--gold-soft); border: 1px solid rgba(245, 184, 65, 0.35);
+      color: var(--text); padding: 11px 14px; border-radius: 14px; font-size: 12px;
+      line-height: 1.45; margin-bottom: 14px;
+    }
+    .notice-banner.visible { display: block; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+    }
+    .hero-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 18px; margin-bottom: 14px; position: relative; overflow: hidden;
+    }
+    .hero-card::after {
+      content: ""; position: absolute; width: 150px; height: 150px; right: -45px; top: -45px;
+      background: radial-gradient(circle, rgba(34,160,138,0.22) 0%, transparent 70%); pointer-events: none;
+    }
+    .greeting { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .user-name { font-size: 21px; font-weight: 800; margin-top: 2px; letter-spacing: -0.3px; }
+    .target-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .stat-box { background: var(--surface-2); border-radius: 13px; padding: 11px 8px; text-align: center; }
+    .stat-val { font-size: 15px; font-weight: 800; color: var(--teal); }
+    .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+
+    .diag-cta-card {
+      background: linear-gradient(135deg, rgba(34,160,138,0.22), rgba(22,28,28,0.9));
+      border: 1px solid rgba(34, 160, 138, 0.45);
+      border-radius: 20px; padding: 16px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer;
+    }
+    [data-theme="light"] .diag-cta-card {
+      background: linear-gradient(135deg, rgba(34,160,138,0.16), #FFFFFF);
+    }
+    .diag-cta-title { font-size: 15px; font-weight: 800; }
+    .diag-cta-sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 10px; }
+    .sec-title { font-size: 16px; font-weight: 800; }
+    .sec-meta { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    .module-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .mod-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 15px; cursor: pointer; transition: transform var(--transition), border-color var(--transition);
+      display: flex; flex-direction: column; justify-content: space-between; min-height: 128px;
+    }
+    .mod-card:active { transform: scale(0.97); }
+    .mod-card:hover { border-color: var(--teal); }
+    .mod-top { display: flex; align-items: center; justify-content: space-between; }
+    .mod-icon { width: 38px; height: 38px; border-radius: 11px; background: var(--teal-soft); color: var(--teal); display: grid; place-items: center; font-size: 18px; }
+    .mod-title { font-size: 14px; font-weight: 800; margin-top: 10px; }
+    .mod-desc { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+
+    .badge { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 8px; text-transform: uppercase; letter-spacing: 0.3px; display: inline-block; }
+    .badge-free { background: rgba(34, 160, 138, 0.16); color: var(--teal); }
+    .badge-pro { background: var(--gold-soft); color: var(--gold); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-muted { background: var(--surface-2); color: var(--muted); }
+
+    .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      white-space: nowrap; cursor: pointer; font-family: inherit;
+    }
+    .chip.active { background: var(--teal); color: #FFFFFF; border-color: var(--teal); }
+
+    .input {
+      width: 100%; padding: 12px 14px; border-radius: 13px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit; font-size: 13.5px;
+      margin-bottom: 12px; outline: none;
+    }
+    .input:focus { border-color: var(--teal); }
+
+    .btn-primary {
+      width: 100%; padding: 13px 16px; border: none; border-radius: 13px; background: var(--teal);
+      color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(34, 160, 138, 0.25); transition: background var(--transition);
+    }
+    .btn-primary:active { background: var(--teal-dark); }
+    .btn-outline {
+      width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-radius: 13px;
+      background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 13px;
+      font-weight: 700; cursor: pointer; margin-top: 8px;
+    }
+    .btn-danger {
+      width: 100%; padding: 12px 16px; border: 1px solid rgba(239,68,68,0.4); border-radius: 13px;
+      background: var(--danger-soft); color: var(--danger); font-family: inherit; font-size: 13px;
+      font-weight: 800; cursor: pointer; margin-top: 8px;
+    }
+    .btn-sm {
+      padding: 6px 11px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-family: inherit;
+      font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-sm-teal {
+      background: var(--teal-soft); color: var(--teal); border-color: rgba(34,160,138,0.35);
+    }
+
+    .item-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px 15px; margin-bottom: 10px;
+    }
+    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .item-title { font-size: 15px; font-weight: 800; line-height: 1.3; }
+    .item-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; font-weight: 600; }
+    .item-body { font-size: 13px; line-height: 1.5; margin-top: 8px; color: var(--text); }
+    .item-example {
+      font-size: 12.5px; color: var(--muted); margin-top: 8px; padding-left: 10px;
+      border-left: 2.5px solid var(--teal); line-height: 1.45; font-style: italic;
+    }
+    .uzbek-box {
+      display: none; margin-top: 9px; padding: 8px 11px; border-radius: 10px;
+      background: var(--teal-soft); color: var(--teal); font-size: 12.5px; font-weight: 700;
+    }
+    .uzbek-box.open { display: block; }
+    .card-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+
+    .row-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .row-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .row-item:first-child { padding-top: 0; }
+    .row-key { color: var(--muted); font-weight: 600; }
+    .row-val { font-weight: 700; text-align: right; }
+
+    .overlay {
+      position: fixed; inset: 0; z-index: 80; background: var(--bg);
+      display: none; flex-direction: column; overflow: hidden;
+    }
+    .overlay.open { display: flex; }
+    .overlay-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 15px; background: var(--surface); border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .overlay-title { font-size: 14px; font-weight: 800; line-height: 1.25; }
+    .overlay-body { flex: 1; overflow-y: auto; padding: 16px 15px 36px; max-width: 680px; width: 100%; margin: 0 auto; }
+
+    .timer-pill {
+      font-variant-numeric: tabular-nums; font-weight: 800; font-size: 13px;
+      padding: 6px 11px; border-radius: 10px; background: var(--danger-soft); color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.35); white-space: nowrap;
+    }
+
+    .passage-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; margin-bottom: 16px; font-size: 13.5px; line-height: 1.68;
+      white-space: pre-line;
+    }
+
+    .audio-panel {
+      background: var(--surface); border: 1px solid var(--teal); border-radius: 16px;
+      padding: 14px; margin-bottom: 16px;
+    }
+    .audio-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+    .q-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 15px; margin-bottom: 12px;
+    }
+    .q-title { font-size: 13.5px; font-weight: 700; line-height: 1.45; margin-bottom: 10px; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 11px 13px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font-family: inherit; font-size: 13px; font-weight: 600; margin-bottom: 7px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .opt-btn:last-child { margin-bottom: 0; }
+    .opt-btn.selected { background: var(--teal); color: #FFFFFF; border-color: var(--teal); }
+
+    .progress-track { width: 100%; height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: var(--teal); border-radius: 999px; transition: width 0.3s ease; }
+
+    .lesson-sec { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 15px; margin-bottom: 12px; }
+    .lesson-sec h4 { font-size: 14px; font-weight: 800; color: var(--teal); margin-bottom: 8px; }
+    .lesson-sec p { font-size: 13.5px; line-height: 1.65; white-space: pre-line; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: var(--nav-bg); backdrop-filter: blur(18px); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px calc(10px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-family: inherit; font-size: 10px; font-weight: 700; cursor: pointer; padding: 4px 0;
+    }
+    .nav-btn span.ico { font-size: 18px; line-height: 1; }
+    .nav-btn.active { color: var(--teal); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(6px);
+      display: none; align-items: flex-end; justify-content: center; z-index: 95;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 540px; background: var(--surface);
+      border-top-left-radius: 26px; border-top-right-radius: 26px;
+      padding: 22px 18px 28px; border-top: 1px solid var(--border); max-height: 88vh; overflow-y: auto;
+    }
+    .modal-title { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+    .modal-text { font-size: 13px; color: var(--muted); line-height: 1.55; margin-bottom: 14px; }
+    .pro-list { list-style: none; margin-bottom: 16px; }
+    .pro-list li { font-size: 13px; padding: 5px 0; font-weight: 600; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-label="SPEAK TO SCORE Logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <rect x="8.5" y="3" width="7" height="11" rx="3.5" fill="#161A1A"/>
+          <path d="M5.5 11.5C5.5 15.09 8.41 18 12 18C15.59 18 18.5 15.09 18.5 11.5" stroke="#161A1A" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M12 18V21M8.5 21H15.5" stroke="#161A1A" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">SPEAK TO SCORE</div>
+        <div class="brand-sub">STS by Abdullayev</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div id="tierPill" class="tier-pill tier-free" onclick="openProModal()">FREE</div>
+      <button id="themeToggle" class="icon-btn" title="Switch Theme" onclick="toggleTheme()">☀️</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME TAB -->
+    <section id="tab-home" class="tab-view active">
+      <div id="regNotice" class="notice-banner">
+        👋 <b>Preview Mode:</b> Send <b>/start</b> in the Telegram bot and open this app via the <b>🚀 Open SPEAK TO SCORE</b> button to sync your real profile and save your scores.
+      </div>
+
+      <div id="saleBanner" class="sale-banner" onclick="openProModal()">
+        <div>
+          <div id="saleLabel" class="sale-tag">LIMITED OFFER</div>
+          <div class="sale-price">
+            <span id="saleOld" class="sale-old">25 000 UZS</span>
+            <span id="saleNew">15 000 UZS</span>
+          </div>
+        </div>
+        <div class="sale-cta">Get Pro →</div>
+      </div>
+
+      <div class="hero-card">
+        <div class="greeting">Welcome back,</div>
+        <div id="heroName" class="user-name">Loading...</div>
+        <div class="target-row">
+          <div class="stat-box"><div id="statLevel" class="stat-val">—</div><div class="stat-lbl">Current</div></div>
+          <div class="stat-box"><div id="statTarget" class="stat-val">—</div><div class="stat-lbl">Target</div></div>
+          <div class="stat-box"><div id="statGrammar" class="stat-val">Pending</div><div class="stat-lbl">Grammar</div></div>
+        </div>
+      </div>
+
+      <div class="diag-cta-card" onclick="openGrammarDiagnostic()">
+        <div>
+          <div class="diag-cta-title">🧭 Grammar Level & Time-to-Goal Diagnostic</div>
+          <div id="diagSubtext" class="diag-cta-sub">Take the 20-question IELTS diagnostic to discover your exact grammar band and how many weeks you need to reach your target.</div>
+        </div>
+        <span style="font-size:20px;font-weight:800;color:var(--teal);">→</span>
+      </div>
+
+      <div class="sec-head">
+        <div class="sec-title">IELTS & Fluency Modules</div>
+        <div class="sec-meta">Cambridge 11–18 Standard</div>
+      </div>
+
+      <div class="module-grid">
+        <div class="mod-card" onclick="switchTab('mocks')">
+          <div class="mod-top"><div class="mod-icon">📝</div><span id="homeMocksBadge" class="badge badge-free">10 Mocks</span></div>
+          <div><div class="mod-title">Reading & Listening</div><div class="mod-desc">Strict IELTS timer + exit anti-cheat protection.</div></div>
+        </div>
+        <div class="mod-card" onclick="switchTab('vocab')">
+          <div class="mod-top"><div class="mod-icon">📚</div><span id="homeVocabBadge" class="badge badge-free">120 Words</span></div>
+          <div><div class="mod-title">Vocabulary Vault</div><div class="mod-desc">B1 to Band 8.5+ with audio & Uzbek toggle.</div></div>
+        </div>
+        <div class="mod-card" onclick="openAcademySub('writing')">
+          <div class="mod-top"><div class="mod-icon">✍️</div><span class="badge badge-pro">Band 7–9</span></div>
+          <div><div class="mod-title">Writing & Speaking</div><div class="mod-desc">Structures, templates & annotated Band 8.5 models.</div></div>
+        </div>
+        <div class="mod-card" onclick="openAcademySub('native')">
+          <div class="mod-top"><div class="mod-icon">🎬</div><span class="badge badge-pro">Movies/Books</span></div>
+          <div><div class="mod-title">Native Hub</div><div class="mod-desc">Real native expressions from iconic films & books.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MOCKS TAB -->
+    <section id="tab-mocks" class="tab-view">
+      <div class="sec-head">
+        <div class="sec-title">IELTS Mock Exams</div>
+        <div id="mocksCountBadge" class="sec-meta">10 mocks</div>
+      </div>
+      <div class="chips" id="mockFilterChips">
+        <button class="chip active" onclick="setMockFilter('all', this)">All (10)</button>
+        <button class="chip" onclick="setMockFilter('reading', this)">📖 Reading</button>
+        <button class="chip" onclick="setMockFilter('listening', this)">🎧 Listening</button>
+      </div>
+      <div class="item-card" style="border-color:rgba(239,68,68,0.35);background:var(--danger-soft);">
+        <div style="font-size:12px;font-weight:700;color:var(--danger);">
+          ⚠️ Strict IELTS Anti-Cheat Active: Leaving or minimizing this app during an active mock immediately cancels your test and records 0 score.
+        </div>
+      </div>
+      <div id="mocksList"></div>
+    </section>
+
+    <!-- VOCAB TAB -->
+    <section id="tab-vocab" class="tab-view">
+      <div class="sec-head">
+        <div class="sec-title">Vocabulary Vault</div>
+        <div id="vocabCountBadge" class="sec-meta">120 words</div>
+      </div>
+      <input id="vocabSearch" class="input" type="search" placeholder="Search English word, topic, or Uzbek..." oninput="renderVocab()" />
+      <div class="chips" id="vocabChips">
+        <button class="chip active" onclick="setVocabFilter('ALL', this)">All</button>
+        <button class="chip" onclick="setVocabFilter('B1', this)">B1</button>
+        <button class="chip" onclick="setVocabFilter('B2', this)">B2</button>
+        <button class="chip" onclick="setVocabFilter('C1', this)">C1</button>
+        <button class="chip" onclick="setVocabFilter('IELTS 8+', this)">IELTS 8+</button>
+        <button class="chip" onclick="setVocabFilter('SAVED', this)">⭐ Saved</button>
+      </div>
+      <div id="vocabLimitBanner"></div>
+      <div id="vocabList"></div>
+    </section>
+
+    <!-- ACADEMY TAB -->
+    <section id="tab-lessons" class="tab-view">
+      <div class="sec-head">
+        <div class="sec-title">Strategy & Native Academy</div>
+        <div class="sec-meta">Band 7.0–9.0</div>
+      </div>
+      <div class="chips" id="academyChips">
+        <button class="chip active" data-sub="writing" onclick="openAcademySub('writing')">✍️ Writing</button>
+        <button class="chip" data-sub="speaking" onclick="openAcademySub('speaking')">🎙 Speaking</button>
+        <button class="chip" data-sub="native" onclick="openAcademySub('native')">🎬 Native Hub</button>
+        <button class="chip" data-sub="grammar" onclick="openAcademySub('grammar')">🧭 Grammar Test</button>
+      </div>
+      <div id="academyContent"></div>
+    </section>
+
+    <!-- PROFILE TAB -->
+    <section id="tab-profile" class="tab-view">
+      <div class="sec-head">
+        <div class="sec-title">My Account</div>
+        <div class="sec-meta">SPEAK TO SCORE</div>
+      </div>
+
+      <div class="card">
+        <div class="row-item"><span class="row-key">Full Name</span><span id="profName" class="row-val">—</span></div>
+        <div class="row-item"><span class="row-key">Current Level</span><span id="profLevel" class="row-val">—</span></div>
+        <div class="row-item"><span class="row-key">Target IELTS</span><span id="profTarget" class="row-val">—</span></div>
+        <div class="row-item"><span class="row-key">Main Goal</span><span id="profGoal" class="row-val">—</span></div>
+        <div class="row-item"><span class="row-key">Grammar Diagnostic</span><span id="profGrammar" class="row-val">Not taken</span></div>
+        <div class="row-item"><span class="row-key">Subscription</span><span id="profPlan" class="row-val">FREE</span></div>
+      </div>
+
+      <div class="sec-head">
+        <div class="sec-title">Recent Mock History</div>
+        <div id="historyCount" class="sec-meta">0 attempts</div>
+      </div>
+      <div id="historyList" class="card" style="font-size:13px;color:var(--muted);">No mocks taken yet.</div>
+
+      <button id="profUpgradeBtn" class="btn-primary" onclick="openProModal()">💎 Upgrade to Pro</button>
+      <button class="btn-outline" onclick="toggleTheme()">🎨 Switch Dark / Light Theme</button>
+      <button class="btn-outline" onclick="openAdminOverlay()" style="border-style:dashed;color:var(--teal);">🛠 Admin Control Center (Password)</button>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span>Home</button>
+    <button class="nav-btn" data-tab="mocks" onclick="switchTab('mocks')"><span class="ico">📝</span>Mocks</button>
+    <button class="nav-btn" data-tab="vocab" onclick="switchTab('vocab')"><span class="ico">📚</span>Vocab</button>
+    <button class="nav-btn" data-tab="lessons" onclick="switchTab('lessons')"><span class="ico">🎯</span>Academy</button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')"><span class="ico">👤</span>Profile</button>
+  </nav>
+
+  <!-- OVERLAY 1: GRAMMAR DIAGNOSTIC -->
+  <div id="grammarOverlay" class="overlay">
+    <div class="overlay-bar">
+      <div>
+        <div class="overlay-title">🧭 IELTS Grammar Diagnostic</div>
+        <div id="grammarStepMeta" class="item-sub">20 questions • End-of-test roadmap</div>
+      </div>
+      <button class="btn-sm" onclick="closeOverlay('grammarOverlay')">✕ Close</button>
+    </div>
+    <div id="grammarOverlayBody" class="overlay-body"></div>
+  </div>
+
+  <!-- OVERLAY 2: STRICT MOCK EXAM -->
+  <div id="examOverlay" class="overlay">
+    <div class="overlay-bar">
+      <div>
+        <div id="examHeaderTitle" class="overlay-title">IELTS Mock Exam</div>
+        <div id="examHeaderSub" class="item-sub">Strict Mode Active</div>
+      </div>
+      <div id="examTimer" class="timer-pill">60:00</div>
+    </div>
+    <div id="examOverlayBody" class="overlay-body"></div>
+  </div>
+
+  <!-- OVERLAY 3: LESSON READER -->
+  <div id="lessonOverlay" class="overlay">
+    <div class="overlay-bar">
+      <div>
+        <div id="lessonHeaderTitle" class="overlay-title">Lesson</div>
+        <div id="lessonHeaderSub" class="item-sub">SPEAK TO SCORE Academy</div>
+      </div>
+      <button class="btn-sm" onclick="closeOverlay('lessonOverlay')">✕ Close</button>
+    </div>
+    <div id="lessonOverlayBody" class="overlay-body"></div>
+  </div>
+
+  <!-- OVERLAY 4: PASSWORD-PROTECTED ADMIN PANEL -->
+  <div id="adminOverlay" class="overlay">
+    <div class="overlay-bar">
+      <div>
+        <div class="overlay-title">🛠 STS Admin Control Center</div>
+        <div class="item-sub">Password-Protected Management</div>
+      </div>
+      <button class="btn-sm" onclick="closeOverlay('adminOverlay')">✕ Close</button>
+    </div>
+    <div id="adminOverlayBody" class="overlay-body"></div>
+  </div>
+
+  <!-- PRE-EXAM WARNING MODAL -->
+  <div id="examWarnModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('examWarnModal')">
+    <div class="modal-sheet">
+      <div class="modal-title">⚠️ Strict IELTS Exam Rules</div>
+      <div id="examWarnDesc" class="modal-text"></div>
+      <ul class="pro-list">
+        <li>⏱ Real IELTS countdown timer starts immediately.</li>
+        <li>🚫 <b>Do NOT leave or minimize Telegram</b> during the exam.</li>
+        <li>❌ Switching apps or closing the window cancels the test and saves a <b>0 score</b>.</li>
+      </ul>
+      <button class="btn-primary" onclick="confirmStartMock()">I Understand — Start Exam Now</button>
+      <button class="btn-outline" onclick="closeModal('examWarnModal')">Cancel</button>
+    </div>
+  </div>
+
+  <!-- PRO UPGRADE MODAL -->
+  <div id="proModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('proModal')">
+    <div class="modal-sheet">
+      <div class="modal-title">💎 Unlock SPEAK TO SCORE Pro</div>
+      <div id="modalPriceText" class="modal-text">Unlimited IELTS mastery for 25 000 UZS / month.</div>
+      <ul class="pro-list">
+        <li>✅ All 10+ Reading & Listening Mocks (Cambridge 11–18 Standard)</li>
+        <li>✅ Full 120+ Vocabulary Vault (B1 → IELTS 8.5+ with Uzbek toggle)</li>
+        <li>✅ Complete Band 7.0–9.0 Writing & Speaking Strategy Lessons</li>
+        <li>✅ Full Native Hub (30+ iconic Movies & Books expressions)</li>
+        <li>✅ Unlimited Grammar Diagnostics & Priority Monthly Packs</li>
+      </ul>
+      <button class="btn-primary" onclick="goUpgradeInBot()">Upgrade Now in Bot →</button>
+      <button class="btn-outline" onclick="closeModal('proModal')">Maybe Later</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    let appState = null;
+    let mocksList = [];
+    let vocabList = [];
+    let lastRenderedVocab = [];
+    let lessonsList = [];
+    let nativeList = [];
+    let grammarQuestions = [];
+
+    let mockFilter = 'all';
+    let vocabFilter = 'ALL';
+    let academySub = 'writing';
+    let savedWords = new Set(JSON.parse(localStorage.getItem('sts_saved_words') || '[]'));
+
+    let pendingMockId = null;
+    let activeMock = null;
+    let examAnswers = {};
+    let examSecondsLeft = 0;
+    let examTimerHandle = null;
+    let examActive = false;
+    let speechRate = 1.0;
+
+    let diagAnswers = {};
+    let adminPass = sessionStorage.getItem('sts_adm_pass') || '';
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function fmtUzs(n) {
+      return Number(n || 25000).toLocaleString('en-US').replace(/,/g, ' ') + ' UZS';
+    }
+
+    function isProUser() {
+      return Boolean(appState && appState.user && appState.user.is_pro);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('sts_theme', theme);
+      document.getElementById('themeToggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+      if (tg && tg.setHeaderColor) {
+        try { tg.setHeaderColor(theme === 'dark' ? '#0E1313' : '#F4F7F6'); } catch(e) {}
+      }
+    }
+
+    function toggleTheme() {
+      applyTheme((document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark');
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      const btn = document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
+      if (btn) btn.classList.add('active');
+      if (tabId === 'mocks') renderMocks();
+      if (tabId === 'vocab') renderVocab();
+      if (tabId === 'lessons') renderAcademy();
+    }
+
+    function openAcademySub(sub) {
+      academySub = sub;
+      switchTab('lessons');
+      document.querySelectorAll('#academyChips .chip').forEach(c => {
+        c.classList.toggle('active', c.getAttribute('data-sub') === sub);
+      });
+      renderAcademy();
+    }
+
+    function openOverlay(id) { document.getElementById(id).classList.add('open'); }
+    function closeOverlay(id) {
+      stopSpeech();
+      document.getElementById(id).classList.remove('open');
+    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openProModal() {
+      if (isProUser()) { switchTab('profile'); return; }
+      openModal('proModal');
+    }
+
+    function goUpgradeInBot() {
+      closeModal('proModal');
+      if (tg) {
+        tg.showAlert("Tap '💎 Upgrade to Pro' in the Telegram bot menu to view card payment details and send your receipt.");
+        tg.close();
+      } else {
+        alert("Open this inside the Telegram Bot and tap '💎 Upgrade to Pro'.");
+      }
+    }
+
+    function speakText(text, rate = 0.95) {
+      if (!('speechSynthesis' in window)) {
+        alert('Audio playback is not supported in this browser.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-GB';
+      utter.rate = rate;
+      const voices = window.speechSynthesis.getVoices();
+      const gb = voices.find(v => v.lang && v.lang.toLowerCase().includes('en-gb'))
+              || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (gb) utter.voice = gb;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakVocabIdx(i) {
+      const v = lastRenderedVocab[i];
+      if (v) speakText(v.word + '. ' + v.example, 0.92);
+    }
+
+    function speakNativeIdx(i) {
+      const n = nativeList[i];
+      if (n) speakText(n.phrase + '. ' + n.quote, 0.95);
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    async function bootstrap() {
+      applyTheme(localStorage.getItem('sts_theme') || 'dark');
+      try {
+        const res = await fetch('/api/bootstrap', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ initData: tg ? tg.initData : '' })
+        });
+        appState = await res.json();
+        renderProfileAndHome();
+
+        const [mRes, vRes, lRes, gRes] = await Promise.all([
+          fetch('/api/mocks'),
+          fetch('/api/vocab'),
+          fetch('/api/lessons'),
+          fetch('/api/grammar/questions')
+        ]);
+        mocksList = (await mRes.json()).mocks || [];
+        vocabList = (await vRes.json()).vocab || [];
+        const acData = await lRes.json();
+        lessonsList = acData.lessons || [];
+        nativeList = acData.native || [];
+        grammarQuestions = (await gRes.json()).questions || [];
+
+        document.getElementById('homeMocksBadge').textContent = `${mocksList.length} Mocks`;
+        document.getElementById('mocksCountBadge').textContent = `${mocksList.length} loaded`;
+        document.getElementById('homeVocabBadge').textContent = `${vocabList.length} Words`;
+        document.getElementById('vocabCountBadge').textContent = `${vocabList.length} words`;
+
+        renderMocks();
+        renderVocab();
+        renderAcademy();
+      } catch (e) {
+        document.getElementById('heroName').textContent = 'Connection Error';
+      }
+    }
+
+    function renderProfileAndHome() {
+      const u = appState.user || {};
+      const p = appState.pricing || {};
+      const history = appState.history || [];
+
+      document.getElementById('regNotice').classList.toggle('visible', !appState.registered);
+
+      document.getElementById('heroName').textContent = u.full_name || 'Learner';
+      document.getElementById('statLevel').textContent = u.current_level || '—';
+      document.getElementById('statTarget').textContent = u.target_band ? `Band ${u.target_band}` : '—';
+      document.getElementById('statGrammar').textContent = u.grammar_level || 'Pending';
+
+      if (u.grammar_level) {
+        document.getElementById('diagSubtext').textContent =
+          `Current Grammar: ${u.grammar_level} (${u.grammar_score ?? 0}/20). Tap to retake diagnostic & refresh your roadmap.`;
+      }
+
+      document.getElementById('profName').textContent = u.full_name || '—';
+      document.getElementById('profLevel').textContent = u.current_level || '—';
+      document.getElementById('profTarget').textContent = u.target_band ? `IELTS ${u.target_band}` : '—';
+      document.getElementById('profGoal').textContent = u.goal || '—';
+      document.getElementById('profGrammar').textContent = u.grammar_level ? `${u.grammar_level} (${u.grammar_score ?? 0}/20)` : 'Not taken yet';
+
+      const pill = document.getElementById('tierPill');
+      if (u.is_pro) {
+        pill.textContent = 'PRO';
+        pill.className = 'tier-pill tier-pro';
+        document.getElementById('profPlan').textContent = `PRO (${u.pro_until || 'Active'})`;
+        document.getElementById('profUpgradeBtn').style.display = 'none';
+        document.getElementById('saleBanner').classList.remove('visible');
+      } else {
+        pill.textContent = 'FREE';
+        pill.className = 'tier-pill tier-free';
+        document.getElementById('profPlan').textContent = 'FREE Plan';
+        document.getElementById('profUpgradeBtn').style.display = 'block';
+        if (p.discount_active || (p.final_price < p.base_price)) {
+          document.getElementById('saleBanner').classList.add('visible');
+          document.getElementById('saleLabel').textContent = p.discount_label || 'SPECIAL SALE';
+          document.getElementById('saleOld').textContent = fmtUzs(p.base_price);
+          document.getElementById('saleNew').textContent = fmtUzs(p.final_price);
+        }
+        document.getElementById('modalPriceText').textContent =
+          `Unlock full unlimited IELTS preparation for ${fmtUzs(p.final_price)} / month.`;
+      }
+
+      document.getElementById('historyCount').textContent = `${history.length} attempt(s)`;
+      const hEl = document.getElementById('historyList');
+      if (!history.length) {
+        hEl.innerHTML = '<div style="color:var(--muted);font-size:13px;">No mock exams completed yet. Try Mock 1 for free!</div>';
+      } else {
+        hEl.innerHTML = history.map(h => `
+          <div class="row-item">
+            <div>
+              <div style="font-weight:700;color:var(--text);">${esc(h.mock_id.toUpperCase())} (${esc(h.section)})</div>
+              <div style="font-size:11px;color:var(--muted);">${esc(h.created_at)}</div>
+            </div>
+            <div style="text-align:right;">
+              ${h.cheated
+                ? '<span class="badge badge-danger">0 • EXIT VIOLATION</span>'
+                : `<span class="badge badge-free">Band ${h.band} (${h.score}/${h.total})</span>`}
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function openGrammarDiagnostic() {
+      diagAnswers = {};
+      renderGrammarTestUI();
+      openOverlay('grammarOverlay');
+    }
+
+    function renderGrammarTestUI() {
+      const body = document.getElementById('grammarOverlayBody');
+      if (!grammarQuestions.length) {
+        body.innerHTML = '<div class="card">Loading diagnostic questions...</div>';
+        return;
+      }
+      document.getElementById('grammarStepMeta').textContent = `${grammarQuestions.length} IELTS Grammar Questions • Summary at end`;
+      body.innerHTML = `
+        <div class="card" style="border-color:rgba(34,160,138,0.4);">
+          <div style="font-size:14px;font-weight:800;margin-bottom:5px;">How This Diagnostic Works</div>
+          <div style="font-size:12.5px;color:var(--muted);line-height:1.5;">
+            Answer all 20 questions carefully. At the end, SPEAK TO SCORE calculates your <b>current Grammar Level & Band</b>,
+            identifies weak grammar topics, and estimates <b>how many weeks</b> you need to reach your IELTS target band.
+          </div>
+        </div>
+        ${grammarQuestions.map((q, idx) => `
+          <div class="q-card" id="gq-${q.id}">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span class="badge badge-muted">Q${idx + 1} • ${esc(q.topic)}</span>
+              <span class="badge badge-free">${esc(q.level)}</span>
+            </div>
+            <div class="q-title">${esc(q.q)}</div>
+            ${q.options.map((opt, oi) => `
+              <button class="opt-btn ${diagAnswers[q.id] === oi ? 'selected' : ''}" onclick="selectDiagOpt(${q.id}, ${oi}, this)">
+                ${String.fromCharCode(65 + oi)}. ${esc(opt)}
+              </button>
+            `).join('')}
+          </div>
+        `).join('')}
+        <button class="btn-primary" onclick="submitGrammarDiagnostic()">Finish & Calculate Grammar Roadmap →</button>
+      `;
+    }
+
+    function selectDiagOpt(qid, oi, btn) {
+      diagAnswers[qid] = oi;
+      const parent = document.getElementById('gq-' + qid);
+      parent.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    async function submitGrammarDiagnostic() {
+      const answered = Object.keys(diagAnswers).length;
+      if (answered < grammarQuestions.length) {
+        const proceed = confirm(`You answered ${answered}/${grammarQuestions.length} questions. Submit anyway?`);
+        if (!proceed) return;
+      }
+      const res = await fetch('/api/grammar/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData: tg ? tg.initData : '', answers: diagAnswers })
+      });
+      const result = await res.json();
+
+      if (appState && appState.user) {
+        appState.user.grammar_score = result.score;
+        appState.user.grammar_level = `${result.cefr} (Band ${result.grammar_band})`;
+        renderProfileAndHome();
+      }
+
+      const body = document.getElementById('grammarOverlayBody');
+      body.scrollTop = 0;
+      body.innerHTML = `
+        <div class="hero-card" style="text-align:center;">
+          <span class="badge badge-free">GRAMMAR DIAGNOSTIC COMPLETE</span>
+          <div style="font-size:30px;font-weight:800;color:var(--teal);margin-top:8px;">${esc(result.cefr)} • Band ${result.grammar_band}</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:4px;">Score: <b>${result.score} / ${result.total}</b> (${result.percent}%)</div>
+          <div class="target-row" style="margin-top:16px;">
+            <div class="stat-box"><div class="stat-val">Band ${result.grammar_band}</div><div class="stat-lbl">Now</div></div>
+            <div class="stat-box"><div class="stat-val">Band ${result.target_band}</div><div class="stat-lbl">Target</div></div>
+            <div class="stat-box"><div class="stat-val">${result.weeks_needed} wks</div><div class="stat-lbl">Est. Time</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:15px;font-weight:800;margin-bottom:8px;">🗺 Your Personalized Grammar Roadmap</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:12px;">${esc(result.summary_advice)}</div>
+          ${result.roadmap.map(step => `
+            <div style="padding:10px 12px;background:var(--surface-2);border-radius:12px;margin-bottom:8px;">
+              <div style="font-size:12.5px;font-weight:800;color:var(--teal);">${esc(step.phase)}</div>
+              <div style="font-size:12.5px;margin-top:3px;line-height:1.45;">${esc(step.focus)}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="card">
+          <div style="font-size:15px;font-weight:800;margin-bottom:10px;">📊 Accuracy by Grammar Topic</div>
+          ${result.topic_breakdown.map(t => `
+            <div style="margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;">
+                <span>${esc(t.topic)}</span>
+                <span style="color:${t.pct < 60 ? 'var(--danger)' : 'var(--teal)'};">${t.correct}/${t.total} (${t.pct}%)</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${t.pct}%;background:${t.pct < 60 ? 'var(--danger)' : 'var(--teal)'};"></div></div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="sec-head"><div class="sec-title">🔍 Detailed Answer Review</div></div>
+        ${result.review.map((r, i) => `
+          <div class="q-card">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span class="badge ${r.is_correct ? 'badge-free' : 'badge-danger'}">${r.is_correct ? '✓ Correct' : '✕ Mistake'} • Q${i + 1}</span>
+              <span class="badge badge-muted">${esc(r.topic)}</span>
+            </div>
+            <div class="q-title">${esc(r.q)}</div>
+            <div style="font-size:12.5px;margin-bottom:4px;">Your answer: <b>${esc(r.user_answer)}</b></div>
+            <div style="font-size:12.5px;color:var(--teal);margin-bottom:6px;">Correct answer: <b>${esc(r.correct_answer)}</b></div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.45;">💡 ${esc(r.explanation)}</div>
+          </div>
+        `).join('')}
+        <button class="btn-primary" onclick="closeOverlay('grammarOverlay')">Done — Back to Dashboard</button>
+      `;
+    }
+
+    function setMockFilter(f, btn) {
+      mockFilter = f;
+      document.querySelectorAll('#mockFilterChips .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderMocks();
+    }
+
+    function renderMocks() {
+      const container = document.getElementById('mocksList');
+      const filtered = mocksList.filter(m => mockFilter === 'all' || m.section === mockFilter);
+      if (!filtered.length) {
+        container.innerHTML = '<div class="card">No mocks found.</div>';
+        return;
+      }
+      container.innerHTML = filtered.map(m => {
+        const locked = !m.is_free && !isProUser();
+        return `
+          <div class="item-card">
+            <div class="item-head">
+              <div>
+                <div class="item-title">${m.section === 'reading' ? '📖' : '🎧'} ${esc(m.title)}</div>
+                <div class="item-sub">${esc(m.source_tag)}</div>
+              </div>
+              <span class="badge ${m.is_free ? 'badge-free' : 'badge-pro'}">${m.is_free ? 'FREE' : 'PRO'}</span>
+            </div>
+            <div class="card-actions" style="justify-content:space-between;margin-top:12px;">
+              <span class="item-sub">⏱ ${m.duration_minutes} mins • ${m.question_count} questions</span>
+              ${locked
+                ? `<button class="btn-sm" onclick="openProModal()">🔒 Unlock Pro</button>`
+                : `<button class="btn-sm btn-sm-teal" onclick="requestStartMock('${esc(m.mock_id)}')">Start Strict Mock →</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function requestStartMock(mockId) {
+      const meta = mocksList.find(m => m.mock_id === mockId);
+      if (!meta) return;
+      if (!meta.is_free && !isProUser()) { openProModal(); return; }
+      pendingMockId = mockId;
+      document.getElementById('examWarnDesc').innerHTML =
+        `You are about to begin <b>${esc(meta.title)}</b> (${meta.duration_minutes} minutes, ${meta.section.toUpperCase()}).`;
+      openModal('examWarnModal');
+    }
+
+    async function confirmStartMock() {
+      closeModal('examWarnModal');
+      if (!pendingMockId) return;
+      const res = await fetch(`/api/mocks/${encodeURIComponent(pendingMockId)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData: tg ? tg.initData : '' })
+      });
+      if (!res.ok) { openProModal(); return; }
+      activeMock = await res.json();
+      examAnswers = {};
+      examSecondsLeft = (activeMock.duration_minutes || 60) * 60;
+      examActive = true;
+
+      document.getElementById('examHeaderTitle').textContent = activeMock.title;
+      document.getElementById('examHeaderSub').textContent = activeMock.source_tag;
+      updateTimerDisplay();
+
+      if (examTimerHandle) clearInterval(examTimerHandle);
+      examTimerHandle = setInterval(() => {
+        if (!examActive) return;
+        examSecondsLeft--;
+        updateTimerDisplay();
+        if (examSecondsLeft <= 0) finishMockExam(false, true);
+      }, 1000);
+
+      renderActiveMockBody();
+      openOverlay('examOverlay');
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(Math.max(0, examSecondsLeft) / 60);
+      const s = Math.max(0, examSecondsLeft) % 60;
+      document.getElementById('examTimer').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+
+    function renderActiveMockBody() {
+      const body = document.getElementById('examOverlayBody');
+      body.scrollTop = 0;
+
+      let stimulusHtml = '';
+      if (activeMock.section === 'reading') {
+        stimulusHtml = `<div class="passage-box">${esc(activeMock.passage)}</div>`;
+      } else {
+        stimulusHtml = `
+          <div class="audio-panel">
+            <div style="font-size:14px;font-weight:800;">🎧 IELTS Listening Audio Player (British English)</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">Listen carefully and answer Questions 1–${activeMock.questions.length}. Transcript unlocks after submission.</div>
+            ${activeMock.audio_url ? `<audio controls style="width:100%;margin-top:10px;" src="${esc(activeMock.audio_url)}"></audio>` : `
+              <div class="audio-controls">
+                <button class="btn-sm btn-sm-teal" onclick="playListeningAudio()">▶️ Play Audio</button>
+                <button class="btn-sm" onclick="pauseResumeAudio()">⏸ Pause/Resume</button>
+                <button class="btn-sm" onclick="stopSpeech()">⏹ Stop</button>
+                <button id="speedBtn" class="btn-sm" onclick="toggleAudioSpeed()">Speed: 1.0x</button>
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      body.innerHTML = `
+        ${stimulusHtml}
+        ${activeMock.questions.map((q, idx) => `
+          <div class="q-card" id="mq-${q.id}">
+            <div style="margin-bottom:6px;"><span class="badge badge-muted">Question ${idx + 1} • ${esc(q.type || 'IELTS')}</span></div>
+            <div class="q-title">${esc(q.q)}</div>
+            ${q.options.map((opt, oi) => `
+              <button class="opt-btn" onclick="selectExamOpt(${q.id}, ${oi}, this)">
+                ${String.fromCharCode(65 + oi)}. ${esc(opt)}
+              </button>
+            `).join('')}
+          </div>
+        `).join('')}
+        <button class="btn-primary" onclick="finishMockExam(false, false)">Submit Exam & Calculate IELTS Band →</button>
+        <button class="btn-danger" onclick="if(confirm('Leaving now records 0 score. Cancel exam?')) finishMockExam(true, false)">Cancel Exam (0 Score)</button>
+      `;
+    }
+
+    function playListeningAudio() {
+      if (activeMock && activeMock.audio_script) speakText(activeMock.audio_script, speechRate);
+    }
+    function pauseResumeAudio() {
+      if (!('speechSynthesis' in window)) return;
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      else window.speechSynthesis.pause();
+    }
+    function toggleAudioSpeed() {
+      speechRate = speechRate === 1.0 ? 0.85 : 1.0;
+      const btn = document.getElementById('speedBtn');
+      if (btn) btn.textContent = `Speed: ${speechRate}x`;
+      playListeningAudio();
+    }
+
+    function selectExamOpt(qid, oi, btn) {
+      examAnswers[qid] = oi;
+      const parent = document.getElementById('mq-' + qid);
+      parent.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && examActive) finishMockExam(true, false);
+    });
+    window.addEventListener('pagehide', () => {
+      if (examActive && activeMock) {
+        examActive = false;
+        const payload = JSON.stringify({
+          initData: tg ? tg.initData : '',
+          mock_id: activeMock.mock_id,
+          answers: {},
+          cheated: true
+        });
+        navigator.sendBeacon('/api/mocks/submit', new Blob([payload], { type: 'application/json' }));
+      }
+    });
+
+    async function finishMockExam(cheated, timeUp) {
+      if (!examActive || !activeMock) return;
+      examActive = false;
+      stopSpeech();
+      if (examTimerHandle) { clearInterval(examTimerHandle); examTimerHandle = null; }
+
+      const res = await fetch('/api/mocks/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          initData: tg ? tg.initData : '',
+          mock_id: activeMock.mock_id,
+          answers: cheated ? {} : examAnswers,
+          cheated: cheated
+        })
+      });
+      const result = await res.json();
+      bootstrap();
+
+      const body = document.getElementById('examOverlayBody');
+      body.scrollTop = 0;
+
+      if (cheated) {
+        body.innerHTML = `
+          <div class="hero-card" style="text-align:center;border-color:var(--danger);">
+            <div style="font-size:42px;">🚫</div>
+            <div style="font-size:20px;font-weight:800;color:var(--danger);margin-top:8px;">Exam Terminated — 0 Score</div>
+            <div style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.55;">
+              You left or minimized the SPEAK TO SCORE exam window during an active IELTS Mock test.
+              Per strict IELTS anti-cheat rules, your attempt was cancelled and recorded as <b>0 / ${result.total}</b>.
+            </div>
+          </div>
+          <button class="btn-primary" onclick="closeOverlay('examOverlay')">Return to Mocks</button>
+        `;
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="hero-card" style="text-align:center;">
+          <span class="badge badge-free">${timeUp ? 'TIME UP • SUBMITTED' : 'EXAM COMPLETED'}</span>
+          <div style="font-size:32px;font-weight:800;color:var(--teal);margin-top:8px;">IELTS Band ${result.band}</div>
+          <div style="font-size:14px;color:var(--muted);margin-top:4px;">Score: <b>${result.score} / ${result.total}</b> (${result.percent}%)</div>
+        </div>
+        ${activeMock.audio_script ? `
+          <div class="card">
+            <div style="font-size:14px;font-weight:800;margin-bottom:6px;">📜 Audio Script Transcript</div>
+            <div style="font-size:12.5px;color:var(--muted);line-height:1.6;">${esc(activeMock.audio_script)}</div>
+          </div>
+        ` : ''}
+        <div class="sec-head"><div class="sec-title">Answer Key & Explanations</div></div>
+        ${result.review.map((r, i) => `
+          <div class="q-card">
+            <span class="badge ${r.is_correct ? 'badge-free' : 'badge-danger'}">${r.is_correct ? '✓ Correct' : '✕ Incorrect'} • Q${i + 1}</span>
+            <div class="q-title" style="margin-top:7px;">${esc(r.q)}</div>
+            <div style="font-size:12.5px;">Your answer: <b>${esc(r.user_answer)}</b></div>
+            <div style="font-size:12.5px;color:var(--teal);margin-top:3px;">Correct: <b>${esc(r.correct_answer)}</b></div>
+            <div style="font-size:12px;color:var(--muted);margin-top:6px;">💡 ${esc(r.exp)}</div>
+          </div>
+        `).join('')}
+        <button class="btn-primary" onclick="closeOverlay('examOverlay')">Done — Back to Mocks</button>
+      `;
+    }
+
+    function setVocabFilter(lvl, btn) {
+      vocabFilter = lvl;
+      document.querySelectorAll('#vocabChips .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderVocab();
+    }
+
+    function toggleSaveWord(word) {
+      if (savedWords.has(word)) savedWords.delete(word);
+      else savedWords.add(word);
+      localStorage.setItem('sts_saved_words', JSON.stringify([...savedWords]));
+      renderVocab();
+    }
+
+    function toggleUzbek(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('open');
+    }
+
+    function renderVocab() {
+      const q = (document.getElementById('vocabSearch').value || '').trim().toLowerCase();
+      const pro = isProUser();
+
+      let items = vocabList.filter(v => {
+        if (vocabFilter === 'SAVED') return savedWords.has(v.word);
+        if (vocabFilter !== 'ALL' && v.level !== vocabFilter) return false;
+        if (q) {
+          return v.word.toLowerCase().includes(q)
+              || v.definition.toLowerCase().includes(q)
+              || v.uzbek.toLowerCase().includes(q)
+              || (v.topic || '').toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      const banner = document.getElementById('vocabLimitBanner');
+      let truncated = false;
+      if (!pro) {
+        if (vocabFilter === 'C1' || vocabFilter === 'IELTS 8+') {
+          items = [];
+          truncated = true;
+        } else if (items.length > 15) {
+          items = items.slice(0, 15);
+          truncated = true;
+        }
+      }
+
+      banner.innerHTML = truncated ? `
+        <div class="item-card" style="border-color:rgba(245,184,65,0.45);background:var(--gold-soft);">
+          <div style="font-size:12.5px;font-weight:700;">🔒 Free Plan shows 15 B1–B2 words. Upgrade to Pro to unlock all ${vocabList.length}+ words including C1 & IELTS 8.5+!</div>
+          <button class="btn-sm btn-sm-teal" style="margin-top:8px;" onclick="openProModal()">💎 Unlock Full Vault</button>
+        </div>
+      ` : '';
+
+      const listEl = document.getElementById('vocabList');
+      if (!items.length) {
+        listEl.innerHTML = '<div class="card" style="color:var(--muted);font-size:13px;">No words match this filter.</div>';
+        return;
+      }
+
+      lastRenderedVocab = items;
+      listEl.innerHTML = items.map((v, idx) => {
+        const uzId = `uz-v-${idx}-${v.word.replace(/[^a-z0-9]/gi,'')}`;
+        const saved = savedWords.has(v.word);
+        return `
+          <div class="item-card">
+            <div class="item-head">
+              <div>
+                <div class="item-title">${esc(v.word)} <span style="font-size:12px;font-weight:600;color:var(--muted);">(${esc(v.pos)})</span></div>
+                <div class="item-sub">${esc(v.topic)}</div>
+              </div>
+              <span class="badge ${v.level === 'IELTS 8+' || v.level === 'C1' ? 'badge-pro' : 'badge-free'}">${esc(v.level)}</span>
+            </div>
+            <div class="item-body">${esc(v.definition)}</div>
+            <div class="item-example">"${esc(v.example)}"</div>
+            <div id="${uzId}" class="uzbek-box">🇺🇿 ${esc(v.uzbek)}</div>
+            <div class="card-actions">
+              <button class="btn-sm btn-sm-teal" onclick="toggleUzbek('${uzId}')">🇺🇿 Show Uzbek</button>
+              <button class="btn-sm" onclick="speakVocabIdx(${idx})">🔊 Listen</button>
+              <button class="btn-sm" onclick="toggleSaveWord('${esc(v.word)}')">${saved ? '⭐ Saved' : '☆ Save'}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAcademy() {
+      const box = document.getElementById('academyContent');
+      const pro = isProUser();
+
+      if (academySub === 'grammar') {
+        const u = appState ? appState.user : {};
+        box.innerHTML = `
+          <div class="card">
+            <div class="item-title">🧭 IELTS Grammar Diagnostic & Time Estimator</div>
+            <div class="item-body" style="color:var(--muted);">
+              Evaluate your exact IELTS Grammar band across 20 academic questions (Tenses, Conditionals, Passives, Clauses, Inversion).
+              Receive a full mistake review and week-by-week timeline to reach your target score.
+            </div>
+            <div style="margin-top:12px;font-size:13px;">
+              Latest Result: <b style="color:var(--teal);">${esc(u.grammar_level || 'Not taken yet')}</b>
+            </div>
+            <button class="btn-primary" style="margin-top:14px;" onclick="openGrammarDiagnostic()">Start 20-Question Diagnostic →</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (academySub === 'native') {
+        box.innerHTML = nativeList.map((n, idx) => {
+          const locked = !n.is_free && !pro;
+          const uzId = `uz-n-${idx}`;
+          if (locked) {
+            return `
+              <div class="item-card" style="opacity:0.85;">
+                <div class="item-head">
+                  <div>
+                    <div class="item-title">🔒 "${esc(n.phrase)}"</div>
+                    <div class="item-sub">${n.type === 'Book' ? '📖' : '🎬'} ${esc(n.source)}</div>
+                  </div>
+                  <span class="badge badge-pro">PRO</span>
+                </div>
+                <div class="card-actions">
+                  <button class="btn-sm" onclick="openProModal()">Unlock Meaning, Quote & IELTS Tip</button>
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="item-card">
+              <div class="item-head">
+                <div>
+                  <div class="item-title">"${esc(n.phrase)}"</div>
+                  <div class="item-sub">${n.type === 'Book' ? '📖' : '🎬'} ${esc(n.source)}</div>
+                </div>
+                <span class="badge ${n.is_free ? 'badge-free' : 'badge-pro'}">${esc(n.type)}</span>
+              </div>
+              <div class="item-body">${esc(n.meaning)}</div>
+              <div class="item-example">"${esc(n.quote)}"</div>
+              <div style="font-size:12px;color:var(--teal);margin-top:8px;font-weight:600;">🎯 IELTS Tip: ${esc(n.ielts_tip)}</div>
+              <div id="${uzId}" class="uzbek-box">🇺🇿 ${esc(n.uzbek)}</div>
+              <div class="card-actions">
+                <button class="btn-sm btn-sm-teal" onclick="toggleUzbek('${uzId}')">🇺🇿 Show Uzbek</button>
+                <button class="btn-sm" onclick="speakNativeIdx(${idx})">🔊 Listen Native</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      const filtered = lessonsList.filter(l => l.category === academySub);
+      box.innerHTML = filtered.map(l => {
+        const locked = l.is_pro && !pro;
+        return `
+          <div class="item-card" onclick="${locked ? 'openProModal()' : `openLesson('${esc(l.lesson_id)}')`}" style="cursor:pointer;">
+            <div class="item-head">
+              <div>
+                <div class="item-title">${locked ? '🔒 ' : ''}${esc(l.title)}</div>
+                <div class="item-sub">${esc(l.tag)}</div>
+              </div>
+              <span class="badge ${l.is_pro ? 'badge-pro' : 'badge-free'}">${l.is_pro ? 'PRO' : 'FREE'}</span>
+            </div>
+            <div class="item-body" style="color:var(--muted);">${esc(l.summary)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openLesson(lessonId) {
+      const l = lessonsList.find(x => x.lesson_id === lessonId);
+      if (!l) return;
+      if (l.is_pro && !isProUser()) { openProModal(); return; }
+      document.getElementById('lessonHeaderTitle').textContent = l.title;
+      document.getElementById('lessonHeaderSub').textContent = l.tag;
+      document.getElementById('lessonOverlayBody').innerHTML = `
+        ${(l.sections || []).map(sec => `
+          <div class="lesson-sec">
+            <h4>${esc(sec.heading)}</h4>
+            <p>${esc(sec.body)}</p>
+          </div>
+        `).join('')}
+        <button class="btn-primary" onclick="closeOverlay('lessonOverlay')">Finish Lesson ✓</button>
+      `;
+      openOverlay('lessonOverlay');
+    }
+
+    // ==================== MINI APP ADMIN PANEL ====================
+    function openAdminOverlay() {
+      openOverlay('adminOverlay');
+      if (adminPass) loadAdminDashboard();
+      else renderAdminLogin();
+    }
+
+    function renderAdminLogin(errMsg = '') {
+      document.getElementById('adminOverlayBody').innerHTML = `
+        <div class="card">
+          <div class="item-title" style="margin-bottom:6px;">🔐 Administrator Login</div>
+          <div class="item-sub" style="margin-bottom:14px;">Enter your Admin Password to manage users, Pro plans, sales, and promo codes.</div>
+          ${errMsg ? `<div style="color:var(--danger);font-size:12.5px;margin-bottom:10px;font-weight:700;">${esc(errMsg)}</div>` : ''}
+          <input id="admPassInput" class="input" type="password" placeholder="Enter Admin Password" />
+          <button class="btn-primary" onclick="submitAdminLogin()">Unlock Admin Panel →</button>
+        </div>
+      `;
+    }
+
+    async function submitAdminLogin() {
+      const val = (document.getElementById('admPassInput').value || '').trim();
+      if (!val) return;
+      adminPass = val;
+      await loadAdminDashboard();
+    }
+
+    async function adminApi(endpoint, payload = {}) {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...payload, password: adminPass })
+      });
+      if (res.status === 401) {
+        adminPass = '';
+        sessionStorage.removeItem('sts_adm_pass');
+        renderAdminLogin('❌ Incorrect password. Try again.');
+        return null;
+      }
+      sessionStorage.setItem('sts_adm_pass', adminPass);
+      return await res.json();
+    }
+
+    async function loadAdminDashboard() {
+      const data = await adminApi('/api/admin/overview');
+      if (!data) return;
+      const st = data.stats;
+      const p = data.pricing;
+
+      document.getElementById('adminOverlayBody').innerHTML = `
+        <div class="card">
+          <div class="item-title" style="margin-bottom:10px;">📊 Live Overview</div>
+          <div class="target-row" style="margin-top:0;">
+            <div class="stat-box"><div class="stat-val">${st.total}</div><div class="stat-lbl">Users</div></div>
+            <div class="stat-box"><div class="stat-val">${st.pro}</div><div class="stat-lbl">Pro</div></div>
+            <div class="stat-box"><div class="stat-val">${st.pending}</div><div class="stat-lbl">Receipts</div></div>
+          </div>
+          <div class="row-item" style="margin-top:10px;"><span class="row-key">Monthly Revenue</span><span class="row-val">${fmtUzs(st.revenue_month)}</span></div>
+          <div class="row-item"><span class="row-key">Content Loaded</span><span class="row-val">${st.mocks_db} Mocks • ${st.vocab_db} Words</span></div>
+          <div class="row-item"><span class="row-key">Anti-Cheat 0-Scores</span><span class="row-val">${st.cheated}</span></div>
+        </div>
+
+        <div class="card">
+          <div class="item-title" style="margin-bottom:8px;">👤 Grant / Revoke Pro Access</div>
+          <input id="admFindQuery" class="input" placeholder="User Telegram ID, @username, or phone..." />
+          <div class="grid-2">
+            <button class="btn-primary" onclick="admManageUser('30')">💎 +30 Days Pro</button>
+            <button class="btn-primary" onclick="admManageUser('life')">♾ Lifetime Pro</button>
+          </div>
+          <button class="btn-danger" onclick="admManageUser('off')">❌ Revoke Pro (Set Free)</button>
+          <div id="admUserFeedback" style="font-size:12.5px;margin-top:8px;font-weight:700;"></div>
+        </div>
+
+        <div class="card">
+          <div class="item-title" style="margin-bottom:8px;">💰 Price, Sale & Payment Card</div>
+          <div class="row-item"><span class="row-key">Base Price (UZS)</span><span class="row-val">${fmtUzs(p.base_price)}</span></div>
+          <div class="row-item"><span class="row-key">Sale Status</span><span class="row-val">${p.discount_active ? '🔥 ON (' + fmtUzs(p.discount_price) + ')' : 'OFF'}</span></div>
+          <div class="row-item"><span class="row-key">Card</span><span class="row-val">${esc(p.card_number)}</span></div>
+          <div style="margin-top:10px;">
+            <input id="admBasePrice" class="input" type="number" value="${p.base_price}" placeholder="Base Price UZS" />
+            <input id="admSalePrice" class="input" type="number" value="${p.discount_price}" placeholder="Sale Price UZS" />
+            <input id="admSaleLabel" class="input" value="${esc(p.discount_label)}" placeholder="Sale Banner Text" />
+            <input id="admCardNum" class="input" value="${esc(p.card_number)}" placeholder="Payment Card Number" />
+            <div class="grid-2">
+              <button class="btn-primary" onclick="admSavePricing(null)">💾 Save Settings</button>
+              <button class="btn-outline" style="margin-top:0;" onclick="admSavePricing(${!p.discount_active})">${p.discount_active ? '🔴 Turn Sale OFF' : '🟢 Turn Sale ON'}</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="item-title" style="margin-bottom:8px;">🎟 Create Promo Code</div>
+          <input id="admPromoCode" class="input" placeholder="Code (e.g. STS50)" />
+          <div class="grid-2">
+            <input id="admPromoDisc" class="input" type="number" placeholder="Discount % (e.g. 50)" />
+            <input id="admPromoDays" class="input" type="number" placeholder="Free Days (e.g. 7)" />
+          </div>
+          <input id="admPromoUses" class="input" type="number" value="50" placeholder="Max uses" />
+          <button class="btn-primary" onclick="admCreatePromo()">➕ Create Promo Code</button>
+          <div id="admPromoFeedback" style="font-size:12.5px;margin-top:8px;font-weight:700;"></div>
+        </div>
+
+        <button class="btn-outline" onclick="adminPass='';sessionStorage.removeItem('sts_adm_pass');renderAdminLogin('Logged out.');">🔒 Lock Admin Panel</button>
+      `;
+    }
+
+    async function admManageUser(mode) {
+      const q = (document.getElementById('admFindQuery').value || '').trim();
+      const fb = document.getElementById('admUserFeedback');
+      if (!q) { fb.textContent = 'Enter a user ID, @username, or phone.'; return; }
+      const data = await adminApi('/api/admin/set_pro', { query: q, mode: mode });
+      if (!data) return;
+      fb.style.color = data.ok ? 'var(--teal)' : 'var(--danger)';
+      fb.textContent = data.message;
+      if (data.ok) bootstrap();
+    }
+
+    async function admSavePricing(toggleSale) {
+      const payload = {
+        pro_price: document.getElementById('admBasePrice').value,
+        discount_price: document.getElementById('admSalePrice').value,
+        discount_label: document.getElementById('admSaleLabel').value,
+        card_number: document.getElementById('admCardNum').value,
+      };
+      if (toggleSale !== null) payload.discount_active = toggleSale ? 'true' : 'false';
+      const data = await adminApi('/api/admin/settings', payload);
+      if (data && data.ok) {
+        await bootstrap();
+        await loadAdminDashboard();
+      }
+    }
+
+    async function admCreatePromo() {
+      const fb = document.getElementById('admPromoFeedback');
+      const data = await adminApi('/api/admin/promo', {
+        code: document.getElementById('admPromoCode').value,
+        discount_percent: Number(document.getElementById('admPromoDisc').value || 0),
+        free_pro_days: Number(document.getElementById('admPromoDays').value || 0),
+        max_uses: Number(document.getElementById('admPromoUses').value || 50),
+      });
+      if (!data) return;
+      fb.style.color = data.ok ? 'var(--teal)' : 'var(--danger)';
+      fb.textContent = data.message;
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
